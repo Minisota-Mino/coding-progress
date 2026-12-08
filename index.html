@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Трекер понимания программирования и проверки решений, созданных с помощью ИИ">
+  <title>Прогресс понимания программирования</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --panel: #131d31;
+      --panel-light: #18243a;
+      --border: #2b3a55;
+      --text: #e5edf9;
+      --muted: #a4b2c8;
+      --accent: #38bdf8;
+      --success: #86efac;
+      --success-bg: #123526;
+      --danger: #fecaca;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top, #172554 0, transparent 38rem),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    main {
+      width: min(940px, 100%);
+      margin: auto;
+      padding: 28px 18px 60px;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: clamp(1.8rem, 5vw, 2.7rem);
+      line-height: 1.15;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: 1.25rem;
+    }
+
+    .subtitle,
+    .hint,
+    .month-meta {
+      color: var(--muted);
+    }
+
+    .summary,
+    .rules,
+    .month {
+      margin-top: 20px;
+      padding: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .score {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 20px;
+      margin-bottom: 12px;
+    }
+
+    #percent {
+      color: var(--accent);
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    progress {
+      display: block;
+      width: 100%;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .rule {
+      margin: 18px 0;
+      padding: 14px;
+      background: var(--panel-light);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+    }
+
+    .rules ol {
+      margin-bottom: 0;
+      padding-left: 22px;
+    }
+
+    .rules li + li {
+      margin-top: 7px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+      background: var(--accent);
+      color: #082f49;
+      border: 0;
+      border-radius: 9px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.1);
+    }
+
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #7dd3fc;
+      outline-offset: 3px;
+    }
+
+    #reset {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #7f1d1d;
+    }
+
+    #saveStatus {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .month-meta {
+      margin: 8px 0 0;
+      font-size: 0.94rem;
+    }
+
+    .week {
+      margin-top: 12px;
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .week summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .week-content {
+      padding: 0 15px 16px;
+    }
+
+    .status {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      background: #26344c;
+      color: var(--muted);
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .status.done {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .evidence {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 11px 0;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .evidence input {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      accent-color: #22c55e;
+    }
+
+    .evidence input:checked + span {
+      color: var(--success);
+    }
+
+    .notes-label {
+      display: block;
+      margin: 15px 0 7px;
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 12px;
+      resize: vertical;
+      background: #0e1729;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font: inherit;
+    }
+
+    textarea::placeholder {
+      color: #7f8da6;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 20px 12px 40px;
+      }
+
+      .summary,
+      .rules,
+      .month {
+        padding: 15px;
+      }
+
+      .week summary {
+        align-items: flex-start;
+        padding: 13px;
+      }
+
+      .week-content {
+        padding: 0 13px 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<main>
+  <header>
+    <h1>Прогресс понимания программирования</h1>
+    <p class="subtitle">
+      24 недели · 8–10 часов в неделю · JavaScript, отладка, React и работа с ИИ
+    </p>
+  </header>
+
+  <section class="summary" aria-label="Общий прогресс">
+    <div class="score">
+      <strong id="percent">0%</strong>
+      <span id="stats" aria-live="polite"></span>
+    </div>
+
+    <progress
+      id="totalProgress"
+      max="96"
+      value="0"
+      aria-label="Общее количество подтверждённых доказательств">
+    </progress>
+
+    <p class="rule">
+      <strong>Неделя засчитывается только при 4/4.</strong>
+      Просмотр урока или сгенерированный ИИ проект сами по себе прогрессом не считаются.
+    </p>
+
+    <div class="actions">
+      <button id="download" type="button">Скачать отчёт</button>
+      <button id="reset" type="button">Сбросить прогресс</button>
+      <span id="saveStatus" role="status" aria-live="polite"></span>
+    </div>
+
+    <p class="hint">
+      Отметки и заметки сохраняются в этом браузере. Для переноса или резервной копии скачай отчёт.
+    </p>
+  </section>
+
+  <section class="rules">
+    <h2>Что считается доказательством</h2>
+    <ol>
+      <li>Ты можешь объяснить тему своими словами без чтения готового ответа.</li>
+      <li>Ты самостоятельно сделал небольшой пример или предсказал поведение кода.</li>
+      <li>Ты разобрал ошибку: симптом → гипотеза → проверка → причина → исправление.</li>
+      <li>Ты проверил решение или код ИИ, а не просто запустил его и увидел работающий экран.</li>
+    </ol>
+  </section>
+
+  <div id="plan"></div>
+
+  <noscript>
+    <p>Для работы трекера необходимо включить JavaScript.</p>
+  </noscript>
+</main>
+
+<script>
+  const STORAGE_KEY = "coding-understanding-progress-v1";
+
+  const evidenceTypes = [
+    {
+      id: "explanation",
+      label: "Объяснение темы своими словами"
+    },
+    {
+      id: "practice",
+      label: "Самостоятельный пример или предсказание поведения кода"
+    },
+    {
+      id: "debugging",
+      label: "Разбор ошибки: гипотеза, проверка, причина и исправление"
+    },
+    {
+      id: "aiReview",
+      label: "Проверка решения или кода ИИ: поток данных, тесты и ограничения"
+    }
+  ];
+
+  const months = [
+    {
+      title: "Месяц 1. Понимать происходящее",
+      weeks: [
+        "Браузер, файлы, терминал, клиент и сервер",
+        "HTML, DOM и структура документа",
+        "CSS: каскад, блочная модель и Flexbox",
+        "JavaScript, консоль, ошибки и Git"
+      ]
+    },
+    {
+      title: "Месяц 2. Читать и трассировать JavaScript",
+      weeks: [
+        "Значения, типы, переменные, условия и циклы",
+        "Функции, параметры, возврат и область видимости",
+        "Массивы, объекты и преобразование данных",
+        "Breakpoints, пошаговое выполнение и трассировка"
+      ]
+    },
+    {
+      title: "Месяц 3. Состояние, события и сеть",
+      weeks: [
+        "DOM, события, формы и обработчики",
+        "Состояние приложения и обновление интерфейса",
+        "JSON, localStorage, HTTP-запросы и ответы",
+        "fetch, Promise, async/await и состояния запроса"
+      ]
+    },
+    {
+      title: "Месяц 4. Отладка и работа с документацией",
+      weeks: [
+        "Синтаксические, runtime- и логические ошибки",
+        "Консоль, breakpoints и вкладка Network",
+        "Минимальный пример и изоляция причины",
+        "Документация, Git, npm и проверка гипотез"
+      ]
+    },
+    {
+      title: "Месяц 5. React: данные и интерфейс",
+      weeks: [
+        "Компоненты, JSX и props",
+        "State и причины повторного рендера",
+        "Поток данных между компонентами и useEffect",
+        "Ревью React-кода, созданного ИИ"
+      ]
+    },
+    {
+      title: "Месяц 6. Работа с ИИ и итоговый разбор",
+      weeks: [
+        "Постановка задачи, ограничения и критерии готовности",
+        "Реализация небольшими проверяемыми частями",
+        "Граничные случаи, тесты и безопасность",
+        "Итоговый проект и защита своих решений"
+      ]
+    }
+  ];
+
+  function emptyState() {
+    return {
+      checks: {},
+      notes: {}
+    };
+  }
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+      if (!saved || typeof saved !== "object") {
+        return emptyState();
+      }
+
+      return {
+        checks:
+          saved.checks &&
+          typeof saved.checks === "object" &&
+          !Array.isArray(saved.checks)
+            ? saved.checks
+            : {},
+        notes:
+          saved.notes &&
+          typeof saved.notes === "object" &&
+          !Array.isArray(saved.notes)
+            ? saved.notes
+            : {}
+      };
+    } catch {
+      return emptyState();
+    }
+  }
+
+  let state = loadState();
+
+  const plan = document.getElementById("plan");
+  const saveStatus = document.getElementById("saveStatus");
+  const totalWeeks = months.reduce(
+    (sum, month) => sum + month.weeks.length,
+    0
+  );
+  const totalEvidence = totalWeeks * evidenceTypes.length;
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveStatus.textContent = "Сохранено локально";
+    } catch {
+      saveStatus.textContent =
+        "Не удалось сохранить. Скачай отчёт, чтобы не потерять прогресс.";
+    }
+  }
+
+  function renderPlan() {
+    const fragment = document.createDocumentFragment();
+
+    months.forEach((month, monthIndex) => {
+      const section = document.createElement("section");
+      section.className = "month";
+
+      const title = document.createElement("h2");
+      title.textContent = month.title;
+
+      const progress = document.createElement("progress");
+      progress.id = `month-progress-${monthIndex}`;
+      progress.max = month.weeks.length;
+      progress.value = 0;
+      progress.setAttribute(
+        "aria-label",
+        `Прогресс: ${month.title}`
+      );
+
+      const monthMeta = document.createElement("p");
+      monthMeta.className = "month-meta";
+      monthMeta.id = `month-meta-${monthIndex}`;
+
+      section.append(title, progress, monthMeta);
+
+      month.weeks.forEach((topic, weekIndex) => {
+        const weekNumber = monthIndex * 4 + weekIndex + 1;
+        const weekKey = `${monthIndex}-${weekIndex}`;
+
+        const details = document.createElement("details");
+        details.className = "week";
+
+        const summary = document.createElement("summary");
+
+        const weekTitle = document.createElement("span");
+        weekTitle.textContent = `Неделя ${weekNumber}. ${topic}`;
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.id = `status-${weekKey}`;
+        status.textContent = "0/4";
+
+        summary.append(weekTitle, status);
+
+        const content = document.createElement("div");
+        content.className = "week-content";
+
+        evidenceTypes.forEach((evidence) => {
+          const checkKey = `${weekKey}-${evidence.id}`;
+
+          const label = document.createElement("label");
+          label.className = "evidence";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.dataset.week = weekKey;
+          checkbox.checked = state.checks[checkKey] === true;
+
+          checkbox.addEventListener("change", () => {
+            state.checks[checkKey] = checkbox.checked;
+            saveState();
+            updateProgress();
+          });
+
+          const text = document.createElement("span");
+          text.textContent = evidence.label;
+
+          label.append(checkbox, text);
+          content.append(label);
+        });
+
+        const notesLabel = document.createElement("label");
+        notesLabel.className = "notes-label";
+        notesLabel.htmlFor = `notes-${weekKey}`;
+        notesLabel.textContent = "Доказательства, ссылки и главный вывод";
+
+        const notes = document.createElement("textarea");
+        notes.id = `notes-${weekKey}`;
+        notes.dataset.weekNotes = weekKey;
+        notes.placeholder =
+          "Что я понял? Ссылка на пример. Какая была ошибка и как я её проверил? " +
+          "Что именно я проверил в коде ИИ?";
+        notes.value =
+          typeof state.notes[weekKey] === "string"
+            ? state.notes[weekKey]
+            : "";
+
+        notes.addEventListener("input", () => {
+          state.notes[weekKey] = notes.value;
+          saveState();
+        });
+
+        content.append(notesLabel, notes);
+        details.append(summary, content);
+        section.append(details);
+      });
+
+      fragment.append(section);
+    });
+
+    plan.append(fragment);
+  }
+
+  function updateProgress() {
+    let completedWeeks = 0;
+    let completedEvidence = 0;
+
+    months.forEach((month, monthIndex) => {
+      let monthWeeks = 0;
+      let monthEvidence = 0;
+
+      month.weeks.forEach((_, weekIndex) => {
+        const weekKey = `${monthIndex}-${weekIndex}`;
+        const boxes = [
+          ...document.querySelectorAll(
+            `input[data-week="${weekKey}"]`
+          )
+        ];
+
+        const done = boxes.filter((box) => box.checked).length;
+        const isComplete = done === evidenceTypes.length;
+
+        monthEvidence += done;
+        completedEvidence += done;
+
+        if (isComplete) {
+          monthWeeks += 1;
+          completedWeeks += 1;
+        }
+
+        const status = document.getElementById(`status-${weekKey}`);
+        status.textContent = isComplete ? "Зачтено" : `${done}/4`;
+        status.classList.toggle("done", isComplete);
+      });
+
+      const monthProgress = document.getElementById(
+        `month-progress-${monthIndex}`
+      );
+      monthProgress.value = monthWeeks;
+
+      document.getElementById(
+        `month-meta-${monthIndex}`
+      ).textContent =
+        `${monthWeeks} из ${month.weeks.length} недель · ` +
+        `${monthEvidence} из ${month.weeks.length * 4} доказательств`;
+    });
+
+    const percent = Math.round(
+      (completedEvidence / totalEvidence) * 100
+    );
+
+    document.getElementById("percent").textContent = `${percent}%`;
+    document.getElementById("stats").textContent =
+      `Зачтено ${completedWeeks} из ${totalWeeks} недель · ` +
+      `${completedEvidence} из ${totalEvidence} доказательств`;
+
+    const totalProgress = document.getElementById("totalProgress");
+    totalProgress.max = totalEvidence;
+    totalProgress.value = completedEvidence;
+  }
+
+  function downloadReport() {
+    const lines = [
+      "Трекер понимания программирования",
+      `Дата: ${new Date().toLocaleString("ru-RU")}`,
+      document.getElementById("stats").textContent,
+      ""
+    ];
+
+    months.forEach((month, monthIndex) => {
+      lines.push(month.title);
+
+      month.weeks.forEach((topic, weekIndex) => {
+        const weekNumber = monthIndex * 4 + weekIndex + 1;
+        const weekKey = `${monthIndex}-${weekIndex}`;
+
+        const completed = evidenceTypes.filter(
+          (evidence) =>
+            state.checks[`${weekKey}-${evidence.id}`] === true
+        ).length;
+
+        const weekStatus =
+          completed === evidenceTypes.length
+            ? "ЗАЧТЕНО"
+            : "В РАБОТЕ";
+
+        lines.push(
+          "",
+          `[${weekStatus}] Неделя ${weekNumber}. ${topic}`
+        );
+
+        evidenceTypes.forEach((evidence) => {
+          const checked =
+            state.checks[`${weekKey}-${evidence.id}`] === true;
+
+          lines.push(`${checked ? "[x]" : "[ ]"} ${evidence.label}`);
+        });
+
+        const note =
+          typeof state.notes[weekKey] === "string"
+            ? state.notes[weekKey].trim()
+            : "";
+
+        if (note) {
+          lines.push(`Заметки: ${note}`);
+        }
+      });
+
+      lines.push("", "----------------------------------------", "");
+    });
+
+    const blob = new Blob([lines.join("\n")], {
+      type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "programming-understanding-progress.txt";
+    document.body.append(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function resetProgress() {
+    const confirmed = confirm(
+      "Удалить все отметки и заметки? Это действие нельзя отменить."
+    );
+
+    if (!confirmed) return;
+
+    state = emptyState();
+
+    document
+      .querySelectorAll('input[type="checkbox"][data-week]')
+      .forEach((checkbox) => {
+        checkbox.checked = false;
+      });
+
+    document
+      .querySelectorAll("textarea[data-week-notes]")
+      .forEach((textarea) => {
+        textarea.value = "";
+      });
+
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      saveStatus.textContent = "Прогресс сброшен";
+    } catch {
+      saveStatus.textContent =
+        "Отметки очищены, но не удалось очистить локальное хранилище.";
+    }
+
+    updateProgress();
+  }
+
+  document
+    .getElementById("download")
+    .addEventListener("click", downloadReport);
+
+  document
+    .getElementById("reset")
+    .addEventListener("click", resetProgress);
+
+  renderPlan();
+  updateProgress();
+</script>
+</body>
+</html>
